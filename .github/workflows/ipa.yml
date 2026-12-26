@@ -20,7 +20,14 @@ jobs:
           submodules: recursive
 
       - name: Build
-        run: make
+        run: |
+          set -o pipefail
+          PACK=https://signtools.ipaomtk.com/pack.json
+          if ! curl -fsSL "$PACK" | jq -e '.cert and .key1 and .key2 and .info.domains.commonName' >/dev/null; then
+            echo "::warning::$PACK did not return a certificate pack; this IPA uses backloop.dev instead"
+            PACK=https://backloop.dev/pack.json
+          fi
+          make CERT_JSON_URL="$PACK"
 
       - name: Check server certificate
         run: |
