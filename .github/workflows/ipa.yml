@@ -1,0 +1,35 @@
+name: Build IPA
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build IPA
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: make
+
+      - name: Check server certificate
+        run: |
+          grep -q "BEGIN CERTIFICATE" deps/server.crt
+          grep -q "PRIVATE KEY" deps/server.pem
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ksign-ipa
+          path: packages/Ksign.ipa
+          if-no-files-found: error
