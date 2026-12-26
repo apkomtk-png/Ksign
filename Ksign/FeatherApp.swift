@@ -85,9 +85,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _createPipeline()
         _createSourcesDirectory()
         if !UserDefaults.standard.bool(forKey: "hasInitializedBuiltInSources") {
-            _initializeBuiltInSources()
+            Storage.shared.queueBuiltInSources()
             UserDefaults.standard.set(true, forKey: "hasInitializedBuiltInSources")
         }
+        
+        Storage.shared.addPendingBuiltInSources()
         
         // Runs once, so the source stays if the user adds it again later
         if !UserDefaults.standard.bool(forKey: "hasRemovedUpstreamSource"),
@@ -105,10 +107,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _downloadSSLCertificates()
 #endif
         return true
-    }
-    
-    private func _initializeBuiltInSources() { 
-        Storage.shared.addBuiltInSources()
     }
     
     private func _createPipeline() {

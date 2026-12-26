@@ -92,15 +92,24 @@ extension Storage {
 	}
 
 
-	func addBuiltInSources() {
-		let builtInSourceURLs = [
+	/// Queues the built-in sources; each stays queued until it has loaded once
+	func queueBuiltInSources() {
+		UserDefaults.standard.set([
             "https://community-apps.sidestore.io/sidecommunity.json",
             "https://github.com/LiveContainer/LiveContainer/releases/download/1.0/apps.json",
             "https://alt.crystall1ne.dev"
-		]
-		
-		for urlString in builtInSourceURLs {
-			FR.handleSource(urlString) { }
+		], forKey: "pendingBuiltInSources")
+	}
+
+	/// Failures are silent and retried on the next launch
+	func addPendingBuiltInSources() {
+		for urlString in UserDefaults.standard.stringArray(forKey: "pendingBuiltInSources") ?? [] {
+			FR.handleSource(urlString, silent: true) {
+				DispatchQueue.main.async {
+					let pending = UserDefaults.standard.stringArray(forKey: "pendingBuiltInSources") ?? []
+					UserDefaults.standard.set(pending.filter { $0 != urlString }, forKey: "pendingBuiltInSources")
+				}
+			}
 		}
 	}
 

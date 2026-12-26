@@ -191,6 +191,7 @@ enum FR {
 	
 	static func handleSource(
 		_ urlString: String,
+		silent: Bool = false,
 		competion: @escaping () -> Void
 	) {
 		guard let url = URL(string: urlString) else { return }
@@ -204,12 +205,18 @@ enum FR {
 					Storage.shared.addSource(url, repository: data, id: id) { _ in
 						competion()
 					}
+				} else if silent {
+					competion()
 				} else {
 					DispatchQueue.main.async {
 						UIAlertController.showAlertWithOk(title: "Error", message: "Repository already added.")
 					}
 				}
 			case .failure(let error):
+				guard !silent else {
+					print("Failed to load source \(urlString): \(error)")
+					return
+				}
 				DispatchQueue.main.async {
 					UIAlertController.showAlertWithOk(title: "Error", message: error.localizedDescription)
 				}
