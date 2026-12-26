@@ -4,6 +4,7 @@ SCHEMES := Ksign
 TMP := $(TMPDIR)/$(NAME)
 STAGE := $(TMP)/stage
 APP := $(TMP)/Build/Products/Release-$(PLATFORM)
+CERT_JSON_URL := https://signtools.ipaomtk.com/pack.json
 
 .PHONY: all clean $(SCHEMES)
 
@@ -17,12 +18,12 @@ clean:
 deps:
 	rm -rf deps || true
 	mkdir -p deps
-	curl -L -o deps/server.crt https://backloop.dev/backloop.dev-cert.crt || true
-	curl -L -o deps/server.key1 https://backloop.dev/backloop.dev-key.part1.pem || true
-	curl -L -o deps/server.key2 https://backloop.dev/backloop.dev-key.part2.pem || true
-	cat deps/server.key1 deps/server.key2 > deps/server.pem 2>/dev/null || true
-	rm -f deps/server.key1 deps/server.key2
-	echo "*.backloop.dev" > deps/commonName.txt
+	curl -fsSL "$(CERT_JSON_URL)" -o cert.json
+	jq -e '.cert and .key1 and .key2 and .info.domains.commonName' cert.json >/dev/null
+	jq -r '.cert' cert.json > deps/server.crt
+	jq -r '.key1, .key2' cert.json > deps/server.pem
+	jq -r '.info.domains.commonName' cert.json > deps/commonName.txt
+	rm -f cert.json
 
 $(SCHEMES): deps
 	xcodebuild \

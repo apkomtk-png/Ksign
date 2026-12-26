@@ -238,7 +238,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 #if SERVER
     private func _downloadSSLCertificates() {
-        let serverURL = "https://backloop.dev/pack.json"
+        let serverURL = "https://signtools.ipaomtk.com/pack.json"
         
         FR.downloadSSLCertificates(from: serverURL) { success in
             if success {
