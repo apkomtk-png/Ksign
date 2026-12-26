@@ -89,6 +89,12 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             UserDefaults.standard.set(true, forKey: "hasInitializedBuiltInSources")
         }
         
+        // Runs once, so the source stays if the user adds it again later
+        if !UserDefaults.standard.bool(forKey: "hasRemovedUpstreamSource") {
+            Storage.shared.removeUpstreamSource()
+            UserDefaults.standard.set(true, forKey: "hasRemovedUpstreamSource")
+        }
+        
         _clean()
         
         _copyServerCertificates()

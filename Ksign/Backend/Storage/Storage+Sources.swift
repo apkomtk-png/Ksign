@@ -104,6 +104,15 @@ extension Storage {
 		}
 	}
 
+	/// Removes the upstream Ksign source that earlier versions added as built-in
+	func removeUpstreamSource() {
+		let upstream = "https://raw.githubusercontent.com/Nyasami/Ksign/refs/heads/main/repo.json"
+		
+		for source in getSources() where source.sourceURL?.absoluteString == upstream {
+			deleteSource(for: source)
+		}
+	}
+
 	func deleteSource(for source: AltSource) {
 		context.delete(source)
 		saveContext()
