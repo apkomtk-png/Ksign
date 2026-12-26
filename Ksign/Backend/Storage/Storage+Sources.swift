@@ -105,11 +105,23 @@ extension Storage {
 	}
 
 	/// Removes the upstream Ksign source that earlier versions added as built-in
-	func removeUpstreamSource() {
+	/// - Returns: `false` if it could not be fetched or saved, so the caller can retry
+	func removeUpstreamSource() -> Bool {
 		let upstream = "https://raw.githubusercontent.com/Nyasami/Ksign/refs/heads/main/repo.json"
 		
-		for source in getSources() where source.sourceURL?.absoluteString == upstream {
-			deleteSource(for: source)
+		let request: NSFetchRequest<AltSource> = AltSource.fetchRequest()
+		
+		do {
+			for source in try context.fetch(request) where source.sourceURL?.absoluteString == upstream {
+				context.delete(source)
+			}
+			if context.hasChanges {
+				try context.save()
+			}
+			return true
+		} catch {
+			print("Error removing upstream source: \(error)")
+			return false
 		}
 	}
 

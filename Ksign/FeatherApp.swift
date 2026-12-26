@@ -90,8 +90,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
         
         // Runs once, so the source stays if the user adds it again later
-        if !UserDefaults.standard.bool(forKey: "hasRemovedUpstreamSource") {
-            Storage.shared.removeUpstreamSource()
+        if !UserDefaults.standard.bool(forKey: "hasRemovedUpstreamSource"),
+           Storage.shared.removeUpstreamSource() {
             UserDefaults.standard.set(true, forKey: "hasRemovedUpstreamSource")
         }
         
