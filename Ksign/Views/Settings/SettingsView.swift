@@ -28,17 +28,12 @@ struct SettingsView: View {
     }
     
     
-	private let _donationsUrl = "https://github.com/sponsors/nyasami"
-	private let _githubUrl = "https://github.com/nyasami/ksign"
-    private let _discordUrl = "https://discord.gg/sfbZfQzVdQ"
+	private let _githubUrl = "https://github.com/apkomtk-png/Ksign"
+    private let _telegramUrl = "https://t.me/ipaomtk"
 	// MARK: Body
     var body: some View {
 		NBNavigationView(.localized("Settings")) {
 			Form {
-//				#if !NIGHTLY && !DEBUG
-				SettingsDonationCellView(site: _donationsUrl)
-//				#endif
-				
 				_feedback()
 				
 				Section {
@@ -109,14 +104,11 @@ extension SettingsView {
                 Label(.localized("About"), systemImage: "info.circle")
             }
 			Button(.localized("Telegram Channel"), systemImage: "paperplane.circle") {
-				UIApplication.open("https://t.me/KhoinDNS")
+				UIApplication.open(_telegramUrl)
 			}
 			Button(.localized("GitHub Repository"), systemImage: "safari") {
 				UIApplication.open(_githubUrl)
 			}
-            Button(.localized("Discord Server"), systemImage: "safari") {
-                UIApplication.open(_discordUrl)
-            }
 		}
 	}
 	
