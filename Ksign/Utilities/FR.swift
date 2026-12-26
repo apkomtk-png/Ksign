@@ -202,7 +202,9 @@ enum FR {
 				let id = data.id ?? url.absoluteString
 				
 				if !Storage.shared.sourceExists(id) {
-					Storage.shared.addSource(url, repository: data, id: id) { _ in
+					Storage.shared.addSource(url, repository: data, id: id) { error in
+						// a silent caller retries, so only report a saved source
+						if silent, error != nil { return }
 						competion()
 					}
 				} else if silent {
