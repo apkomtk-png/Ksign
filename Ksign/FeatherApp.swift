@@ -85,8 +85,16 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _createPipeline()
         _createSourcesDirectory()
         if !UserDefaults.standard.bool(forKey: "hasInitializedBuiltInSources") {
-            _initializeBuiltInSources()
+            Storage.shared.queueBuiltInSources()
             UserDefaults.standard.set(true, forKey: "hasInitializedBuiltInSources")
+        }
+        
+        Storage.shared.addPendingBuiltInSources()
+        
+        // Runs once, so the source stays if the user adds it again later
+        if !UserDefaults.standard.bool(forKey: "hasRemovedUpstreamSource"),
+           Storage.shared.removeUpstreamSource() {
+            UserDefaults.standard.set(true, forKey: "hasRemovedUpstreamSource")
         }
         
         _clean()
@@ -99,10 +107,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _downloadSSLCertificates()
 #endif
         return true
-    }
-    
-    private func _initializeBuiltInSources() { 
-        Storage.shared.addBuiltInSources()
     }
     
     private func _createPipeline() {
@@ -232,7 +236,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 #if SERVER
     private func _downloadSSLCertificates() {
-        let serverURL = "https://backloop.dev/pack.json"
+        let serverURL = "https://signtools.ipaomtk.com/pack.json"
         
         FR.downloadSSLCertificates(from: serverURL) { success in
             if success {

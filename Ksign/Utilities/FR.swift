@@ -191,6 +191,7 @@ enum FR {
 	
 	static func handleSource(
 		_ urlString: String,
+		silent: Bool = false,
 		competion: @escaping () -> Void
 	) {
 		guard let url = URL(string: urlString) else { return }
@@ -198,18 +199,29 @@ enum FR {
 		NBFetchService().fetch<ASRepository>(from: url) { (result: Result<ASRepository, Error>) in
 			switch result {
 			case .success(let data):
-				let id = data.id ?? url.absoluteString
+				// viewContext is confined to the main queue
+				DispatchQueue.main.async {
+					let id = data.id ?? url.absoluteString
 				
-				if !Storage.shared.sourceExists(id) {
-					Storage.shared.addSource(url, repository: data, id: id) { _ in
+					if !Storage.shared.sourceExists(id) {
+						Storage.shared.addSource(url, repository: data, id: id) { error in
+							// a silent caller retries, so only report a saved source
+							if silent, error != nil { return }
+							competion()
+						}
+					} else if silent {
 						competion()
-					}
-				} else {
-					DispatchQueue.main.async {
-						UIAlertController.showAlertWithOk(title: "Error", message: "Repository already added.")
+					} else {
+						DispatchQueue.main.async {
+							UIAlertController.showAlertWithOk(title: "Error", message: "Repository already added.")
+						}
 					}
 				}
 			case .failure(let error):
+				guard !silent else {
+					print("Failed to load source \(urlString): \(error)")
+					return
+				}
 				DispatchQueue.main.async {
 					UIAlertController.showAlertWithOk(title: "Error", message: error.localizedDescription)
 				}

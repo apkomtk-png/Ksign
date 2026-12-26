@@ -92,16 +92,45 @@ extension Storage {
 	}
 
 
-	func addBuiltInSources() {
-		let builtInSourceURLs = [
-            "https://raw.githubusercontent.com/Nyasami/Ksign/refs/heads/main/repo.json",
+	/// Queues the built-in sources; each stays queued until it has loaded once
+	func queueBuiltInSources() {
+		UserDefaults.standard.set([
             "https://community-apps.sidestore.io/sidecommunity.json",
             "https://github.com/LiveContainer/LiveContainer/releases/download/1.0/apps.json",
             "https://alt.crystall1ne.dev"
-		]
+		], forKey: "pendingBuiltInSources")
+	}
+
+	/// Failures are silent and retried on the next launch
+	func addPendingBuiltInSources() {
+		for urlString in UserDefaults.standard.stringArray(forKey: "pendingBuiltInSources") ?? [] {
+			FR.handleSource(urlString, silent: true) {
+				DispatchQueue.main.async {
+					let pending = UserDefaults.standard.stringArray(forKey: "pendingBuiltInSources") ?? []
+					UserDefaults.standard.set(pending.filter { $0 != urlString }, forKey: "pendingBuiltInSources")
+				}
+			}
+		}
+	}
+
+	/// Removes the upstream Ksign source that earlier versions added as built-in
+	/// - Returns: `false` if it could not be fetched or saved, so the caller can retry
+	func removeUpstreamSource() -> Bool {
+		let upstream = "https://raw.githubusercontent.com/Nyasami/Ksign/refs/heads/main/repo.json"
 		
-		for urlString in builtInSourceURLs {
-			FR.handleSource(urlString) { }
+		let request: NSFetchRequest<AltSource> = AltSource.fetchRequest()
+		
+		do {
+			for source in try context.fetch(request) where source.sourceURL?.absoluteString == upstream {
+				context.delete(source)
+			}
+			if context.hasChanges {
+				try context.save()
+			}
+			return true
+		} catch {
+			print("Error removing upstream source: \(error)")
+			return false
 		}
 	}
 

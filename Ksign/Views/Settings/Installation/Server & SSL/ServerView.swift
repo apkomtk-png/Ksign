@@ -19,7 +19,7 @@ struct ServerView: View {
 	]
 	
 	private let _dataService = NBFetchService()
-	private let _serverPackUrl = "https://backloop.dev/pack.json"
+	private let _serverPackUrl = "https://signtools.ipaomtk.com/pack.json"
 	
 	var body: some View {
 		Group {
